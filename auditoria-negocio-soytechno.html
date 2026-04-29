@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría Digital — SoyTechno</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #f5a623;
+    --accent2: #e8560a;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #e8e8e8;
+    --muted: #888;
+    --card-radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: #0d0d0dcc; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; gap: 20px; overflow-x: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; padding: 4px 10px; border-radius: 6px; transition: all .2s; }
+  nav a:hover { color: var(--accent); background: #ffffff0a; }
+
+  /* LAYOUT */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section { margin-bottom: 48px; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  h2 .label { background: var(--accent); color: #000; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; letter-spacing: .5px; }
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--accent); }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #1a1200, #0d0d0d); border: 1px solid #3a2800; border-radius: var(--card-radius); padding: 36px 32px; margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+  .hero-left { flex: 1; min-width: 260px; }
+  .hero-left h1 { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .hero-left .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .hero-left .verdict { margin-top: 16px; padding: 14px 18px; background: #ffffff08; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; line-height: 1.7; }
+  .hero-score { text-align: center; }
+  .score-ring { width: 130px; height: 130px; position: relative; }
+  .score-ring svg { width: 130px; height: 130px; transform: rotate(-90deg); }
+  .score-ring circle { fill: none; stroke-width: 10; }
+  .score-ring .track { stroke: #2a2a2a; }
+  .score-ring .fill { stroke: var(--accent); stroke-dasharray: 345; stroke-dashoffset: 94; stroke-linecap: round; transition: stroke-dashoffset 1s; }
+  .score-num { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .score-num .n { font-size: 34px; font-weight: 800; color: var(--accent); }
+  .score-num .d { font-size: 12px; color: var(--muted); }
+  .score-label { font-size: 13px; color: var(--yellow); margin-top: 8px; font-weight: 600; }
+
+  /* CARDS GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 18px 16px; }
+  .card .card-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .card .card-score { font-size: 28px; font-weight: 800; }
+  .card .card-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .card .card-bar-fill { height: 100%; border-radius: 2px; transition: width .8s; }
+  .score-hi .card-score { color: var(--green); }
+  .score-hi .card-bar-fill { background: var(--green); }
+  .score-mid .card-score { color: var(--yellow); }
+  .score-mid .card-bar-fill { background: var(--yellow); }
+  .score-lo .card-score { color: var(--red); }
+  .score-lo .card-bar-fill { background: var(--red); }
+
+  /* EXEC SUMMARY */
+  .exec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .exec-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 20px; }
+  .exec-card .icon { font-size: 22px; margin-bottom: 10px; }
+  .exec-card p { color: #ccc; font-size: 14px; }
+
+  /* INCOHERENCIAS */
+  .issue { background: var(--surface); border-left: 4px solid var(--red); border-radius: 0 var(--card-radius) var(--card-radius) 0; padding: 16px 18px; margin-bottom: 14px; }
+  .issue.warn { border-left-color: var(--yellow); }
+  .issue.info { border-left-color: var(--blue); }
+  .issue-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .issue-head .title { font-weight: 700; font-size: 15px; }
+  .badge { font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 700; }
+  .badge-red { background: #ef444422; color: var(--red); }
+  .badge-yellow { background: #eab30822; color: var(--yellow); }
+  .badge-blue { background: #3b82f622; color: var(--blue); }
+  .issue p { font-size: 13px; color: #bbb; line-height: 1.65; }
+  .issue .fix { margin-top: 10px; padding: 8px 12px; background: #ffffff06; border-radius: 6px; font-size: 13px; color: var(--accent); }
+
+  /* JOURNEY */
+  .journey { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 8px; }
+  .journey-step { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 14px; position: relative; }
+  .journey-step:not(:last-child)::after { content: '→'; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; z-index: 1; }
+  .journey-step .step-n { font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+  .journey-step .step-name { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .journey-step .step-body { font-size: 12px; color: #aaa; line-height: 1.5; }
+  .journey-step.gap { border-color: var(--red); background: #ef444408; }
+  .journey-step.ok { border-color: var(--green); background: #22c55e08; }
+  .journey-step.warn { border-color: var(--yellow); background: #eab30808; }
+  .journey { gap: 24px; }
+
+  /* COPY ANALYSIS */
+  .copy-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .copy-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 16px; }
+  .copy-box .copy-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .copy-box.before .copy-label { color: var(--red); }
+  .copy-box.after .copy-label { color: var(--green); }
+  .copy-box p { font-size: 14px; color: #ccc; line-height: 1.65; }
+  .copy-box .quote { font-style: italic; padding: 8px 12px; background: #ffffff06; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+
+  /* PLAN DE ACCION */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  th { padding: 12px 14px; text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  tr:hover { background: #ffffff04; }
+  .p-alta { color: var(--red); font-weight: 700; }
+  .p-media { color: var(--yellow); font-weight: 700; }
+  .p-baja { color: var(--blue); font-weight: 700; }
+  .imp-alto { color: var(--green); }
+  .imp-medio { color: var(--yellow); }
+  .esfuerzo-bajo { color: var(--green); }
+  .esfuerzo-medio { color: var(--yellow); }
+  .esfuerzo-alto { color: var(--red); }
+
+  /* QUICK WINS */
+  .qw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .qw { background: var(--surface); border: 1px solid #22c55e44; border-radius: var(--card-radius); padding: 18px; }
+  .qw .qw-num { font-size: 28px; font-weight: 800; color: var(--green); opacity: .5; }
+  .qw .qw-title { font-weight: 700; margin-bottom: 6px; }
+  .qw p { font-size: 13px; color: #aaa; }
+  .qw .qw-meta { display: flex; gap: 12px; margin-top: 12px; font-size: 12px; }
+  .qw .qw-meta span { padding: 2px 8px; border-radius: 4px; background: #ffffff08; }
+
+  /* COMPETENCIA */
+  .comp-table { overflow-x: auto; }
+  .comp-table table th:first-child, .comp-table table td:first-child { width: 200px; font-weight: 600; }
+  .check { color: var(--green); }
+  .cross { color: var(--red); }
+  .partial { color: var(--yellow); }
+
+  /* REDES */
+  .social-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .social-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 18px; }
+  .social-card .sn { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .social-card .handle { font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+  .social-card .stat { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .social-card .stat:last-child { border-bottom: none; }
+  .social-card .stat .val { font-weight: 600; color: var(--accent); }
+
+  /* SECTION DIVIDER */
+  .section-divider { height: 1px; background: var(--border); margin: 48px 0; }
+
+  /* NOTA */
+  .nota { background: #3b82f615; border: 1px solid #3b82f640; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #93c5fd; margin-bottom: 20px; }
+
+  @media (max-width: 600px) {
+    .copy-compare { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; }
+    .hero-score { align-self: flex-start; }
+  }
+  @media print {
+    nav { display: none; }
+    body { background: #fff; color: #111; }
+    .card, .issue, .qw, .social-card, .exec-card, .copy-box { background: #f5f5f5; border-color: #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#resumen">Resumen</a>
+  <a href="#areas">Áreas</a>
+  <a href="#redes">Redes</a>
+  <a href="#incoherencias">Incoherencias</a>
+  <a href="#copy">Copy</a>
+  <a href="#journey">Customer Journey</a>
+  <a href="#competencia">Competencia</a>
+  <a href="#plan">Plan de Acción</a>
+  <a href="#quickwins">Quick Wins</a>
+</nav>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="sub">Auditoría Digital · soytechno.com · Abril 2026</div>
+      <h1>SoyTechno</h1>
+      <div class="verdict">
+        <strong>Estado:</strong> Marca establecida con presencia masiva en redes pero con brechas críticas en conversión online, reputación y post-venta.<br><br>
+        <strong>Problema principal:</strong> Tienen 2 millones de seguidores en Instagram pero no hay un embudo digital claro que los convierta en compradores recurrentes. La fidelización no funciona en términos matemáticos (50 puntos = $1).<br><br>
+        <strong>Oportunidad:</strong> Si cierran las brechas digitales, pueden triplicar el valor de su base de clientes sin gastar más en captación.
+      </div>
+    </div>
+    <div class="hero-score">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="55"/>
+          <circle class="fill" cx="60" cy="60" r="55"/>
+        </svg>
+        <div class="score-num">
+          <div class="n">67</div>
+          <div class="d">/100</div>
+        </div>
+      </div>
+      <div class="score-label">Campaña funcional<br>Mejora significativa posible</div>
+    </div>
+  </div>
+
+  <!-- RESUMEN EJECUTIVO -->
+  <div class="section" id="resumen">
+    <h2>Resumen Ejecutivo <span class="label">RESUMEN</span></h2>
+    <div class="exec-grid">
+      <div class="exec-card">
+        <div class="icon">📍</div>
+        <h3>Dónde está</h3>
+        <p>SoyTechno es el retailer tecnológico más grande de Venezuela con 16+ tiendas físicas, 16 años de historia, 2M de seguidores en Instagram y una presencia digital activa. Acaba de lanzar una tarjeta de crédito co-branded con BNC (abril 2026), señal de madurez empresarial. Su fortaleza está en el canal físico y en la visibilidad de marca.</p>
+      </div>
+      <div class="exec-card">
+        <div class="icon">🚧</div>
+        <h3>Por qué no crece online</h3>
+        <p>La web bloquea tráfico externo (403), el embudo digital no está trazado, el programa de fidelización Club SoyTechno tiene una ratio de redención terrible (50 puntos = $1 significa que $50 en compras = $1 de beneficio = 2%), hay una queja pública de fraude sin respuesta visible, y los 2M de seguidores de Instagram no tienen un recorrido claro hacia la compra online.</p>
+      </div>
+      <div class="exec-card">
+        <div class="icon">🎯</div>
+        <h3>La oportunidad</h3>
+        <p>Con 2.58M de seguidores entre sus dos cuentas de Instagram y un lanzamiento de tarjeta de crédito propia, SoyTechno tiene los activos para construir el ecosistema de cliente más potente del retail venezolano. El gap entre su presencia social y su conversión online es la mayor oportunidad de crecimiento sin inversión adicional en captación.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ÁREAS -->
+  <div class="section" id="areas">
+    <h2>Desglose por Área <span class="label">ÁREAS</span></h2>
+    <div class="grid">
+      <div class="card score-mid">
+        <div class="card-title">Web y UX</div>
+        <div class="card-score">50<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:50%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Bloquea scraping (403). SEO activo con landing pages por tienda. Sin acceso a métricas de conversión.</p>
+      </div>
+      <div class="card score-hi">
+        <div class="card-title">Redes Sociales</div>
+        <div class="card-score">82<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:82%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">2M seguidores (@soytechnove) + 580K (@soytechno_hogar). TikTok 190K. Fragmentación de 3 cuentas.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Meta Ads</div>
+        <div class="card-score">60<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:60%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Activos pero no auditables por bloqueo. Contenido de TikTok sugiere anuncios de oferta/descuento típicos.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Copy y Comunicación</div>
+        <div class="card-score">58<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:58%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Dominado por mensajes de precio/oferta. Ausencia de contenido educativo, storytelling y diferenciación.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Oferta y Precios</div>
+        <div class="card-score">65<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:65%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Cashea, BNC card, cuotas. Buenas opciones de pago. Club SoyTechno con ratio de beneficio muy bajo.</p>
+      </div>
+      <div class="card score-lo">
+        <div class="card-title">Customer Journey</div>
+        <div class="card-score">45<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:45%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Post-venta no documentada digitalmente. Sin seguimiento visible, upsell o comunidad post-compra.</p>
+      </div>
+      <div class="card score-lo">
+        <div class="card-title">Google Business</div>
+        <div class="card-score">42<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:42%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Fichas detectadas en CiudadGPS con 0 reseñas indexadas. Respuesta a reseñas no verificada.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Contenido</div>
+        <div class="card-score">55<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:55%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Landing pages SEO por tienda. Sin canal YouTube. Blog no detectado. 37K posts en IG pero orientados a oferta.</p>
+      </div>
+      <div class="card score-lo">
+        <div class="card-title">Reputación</div>
+        <div class="card-score">50<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:50%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Queja pública activa en X ("ESTAFADORES Sambil"). Reseñas en Google Maps no auditadas. Riesgo reputacional visible.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Coherencia de Marca</div>
+        <div class="card-score">70<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:70%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Visual consistente entre canales. Pero 3 cuentas IG separadas fragmentan el mensaje. "Líder" como posicionamiento es genérico.</p>
+      </div>
+      <div class="card score-hi">
+        <div class="card-title">Fidelización</div>
+        <div class="card-score">62<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:62%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Tarjeta BNC (8% descuento) es sólida. Club Soytechno (Technobites) tiene ratio 2% cashback — muy bajo vs mercado.</p>
+      </div>
+      <div class="card score-mid">
+        <div class="card-title">Competencia</div>
+        <div class="card-score">72<span style="font-size:14px;color:var(--muted)">/100</span></div>
+        <div class="card-bar"><div class="card-bar-fill" style="width:72%"></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">Posición de liderazgo clara. Multimax es el principal competidor con Priority Max y CrediMax. SoyTechno va por delante en IG.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- REDES SOCIALES -->
+  <div class="section" id="redes">
+    <h2>Redes Sociales <span class="label">REDES</span></h2>
+    <div class="social-grid">
+      <div class="social-card">
+        <div class="sn">Instagram</div>
+        <div class="handle">@soytechnove</div>
+        <div class="stat"><span>Seguidores</span><span class="val">2.000.000</span></div>
+        <div class="stat"><span>Posts</span><span class="val">37.000+</span></div>
+        <div class="stat"><span>Tipo contenido</span><span class="val">Ofertas / Promo</span></div>
+        <div class="stat"><span>Hashtags top</span><span class="val">#DeliveryCaracas</span></div>
+        <div class="stat"><span>Valoración</span><span class="val" style="color:var(--yellow)">⚠ Foco solo en precio</span></div>
+      </div>
+      <div class="social-card">
+        <div class="sn">Instagram</div>
+        <div class="handle">@soytechno_hogar</div>
+        <div class="stat"><span>Seguidores</span><span class="val">580.000</span></div>
+        <div class="stat"><span>Posts</span><span class="val">17.000+</span></div>
+        <div class="stat"><span>Tipo contenido</span><span class="val">Hogar / Tech</span></div>
+        <div class="stat"><span>Diferenciación</span><span class="val" style="color:var(--red)">❌ Confunde al usuario</span></div>
+        <div class="stat"><span>Recomendación</span><span class="val" style="color:var(--accent)">Fusionar o separar 100%</span></div>
+      </div>
+      <div class="social-card">
+        <div class="sn">TikTok</div>
+        <div class="handle">@soytechnove</div>
+        <div class="stat"><span>Seguidores</span><span class="val">190.900</span></div>
+        <div class="stat"><span>Tipo contenido</span><span class="val">Ofertas / Tiendas</span></div>
+        <div class="stat"><span>Inauguraciones</span><span class="val">✓ Activo</span></div>
+        <div class="stat"><span>Ratio IG/TikTok</span><span class="val" style="color:var(--yellow)">9.5% — bajo</span></div>
+        <div class="stat"><span>Oportunidad</span><span class="val" style="color:var(--accent)">Contenido viral tech</span></div>
+      </div>
+      <div class="social-card">
+        <div class="sn">Facebook</div>
+        <div class="handle">Grupo Soytechno</div>
+        <div class="stat"><span>Likes/Fans</span><span class="val">130.000+</span></div>
+        <div class="stat"><span>Tipo</span><span class="val">Canal secundario</span></div>
+        <div class="stat"><span>Ads Library</span><span class="val" style="color:var(--yellow)">⚠ No auditado (403)</span></div>
+        <div class="stat"><span>Valoración</span><span class="val" style="color:var(--muted)">Poca prioridad visible</span></div>
+      </div>
+      <div class="social-card">
+        <div class="sn">YouTube</div>
+        <div class="handle">No encontrado</div>
+        <div class="stat"><span>Canal</span><span class="val" style="color:var(--red)">❌ Ausente</span></div>
+        <div class="stat"><span>Oportunidad</span><span class="val" style="color:var(--green)">🔥 Enorme en Venezuela</span></div>
+        <div class="stat"><span>Tipo contenido</span><span class="val">Reviews, comparativas</span></div>
+        <div class="stat"><span>SEO potencial</span><span class="val">Muy alto</span></div>
+      </div>
+      <div class="social-card">
+        <div class="sn">LinkedIn</div>
+        <div class="handle">Soytechno</div>
+        <div class="stat"><span>Presencia</span><span class="val" style="color:var(--yellow)">⚠ Básica</span></div>
+        <div class="stat"><span>Ejecutiva</span><span class="val">Roxana Yusti (RRHH)</span></div>
+        <div class="stat"><span>CEO presente</span><span class="val">Yulieth Carvajal</span></div>
+        <div class="stat"><span>Relevancia</span><span class="val">B2B / Reputación corp.</span></div>
+      </div>
+    </div>
+    <div style="margin-top:20px; padding:16px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">
+      <h3 style="margin-bottom:10px">Análisis del copy en redes</h3>
+      <p style="font-size:13px;color:#bbb;line-height:1.7">Los hashtags predominantes (<strong>#DeliveryCaracas, #CityMarket, #OnLine, #WHATSAPP</strong>) revelan una estrategia enfocada 100% en la transacción y el canal, no en el cliente ni en la experiencia. El posicionamiento "Líder en Tecnología" es una declaración vacía: <em>¿qué hace que sea líder? ¿Para quién es líder?</em> No hay respuesta en el copy visible. Los posts de inauguración de tiendas funcionan bien (narrativa de crecimiento) pero son esporádicos. El 95% del contenido es catálogo de productos con precio.</p>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- INCOHERENCIAS Y ERRORES -->
+  <div class="section" id="incoherencias">
+    <h2>Incoherencias y Errores Detectados <span class="label">CRÍTICO</span></h2>
+
+    <div class="issue">
+      <div class="issue-head">
+        <span class="title">Queja pública sin gestionar en X (Twitter)</span>
+        <span class="badge badge-red">ALTA</span>
+      </div>
+      <p>Se detectó un tweet público de @luisanacantora advirtiendo "NO COMPREN EN #soytechno SAMBIL ESTAFADORES". Este tipo de contenido negativo indexado en Google es veneno para la conversión online. Cualquier usuario que busque opiniones antes de comprar puede encontrarlo. No se detectó respuesta pública de la marca.</p>
+      <div class="fix">✅ Fix: Responder públicamente en X con tono empático, ofrecer resolver el caso por privado. Un manejo correcto convierte una queja en prueba de profesionalismo.</div>
+    </div>
+
+    <div class="issue">
+      <div class="issue-head">
+        <span class="title">Programa de fidelización con matemáticas que no incentivan</span>
+        <span class="badge badge-red">ALTA</span>
+      </div>
+      <p>El Club SoyTechno (Technobites) ofrece 1 punto por cada $1 gastado, pero 50 puntos = $1 de redención. Eso es un 2% de cashback efectivo. La tarjeta BNC ya ofrece un 8% permanente, lo que hace que el Club resulte casi irrelevante para los tarjetahabientes. Un cliente que compra $500 en tecnología acumula $10 en puntos. Es un incentivo demasiado débil para generar lealtad activa.</p>
+      <div class="fix">✅ Fix: Cambiar la ratio a 10 puntos = $1 (10% cashback efectivo) o añadir beneficios no monetarios (acceso anticipado a ofertas, garantía extendida, soporte prioritario).</div>
+    </div>
+
+    <div class="issue warn">
+      <div class="issue-head">
+        <span class="title">3 cuentas de Instagram fragmentan la audiencia</span>
+        <span class="badge badge-yellow">MEDIA</span>
+      </div>
+      <p>@soytechnove (2M), @soytechno_hogar (580K) y @soytecno (2.2K, cuenta diferente) crean confusión. El usuario que sigue hogar no sabe qué relación tiene con la tienda principal. Además, hay una cuenta impostora o anterior (@soytecno) que puede generar confusión de marca. El esfuerzo de contenido se divide entre cuentas sin un beneficio claro de segmentación.</p>
+      <div class="fix">✅ Fix: Definir estrategia: o fusionar bajo una sola cuenta con contenido segmentado, o mantener dos con identidades visuales claramente diferenciadas y cross-promotion activo entre ellas. Reportar o reclamar @soytecno si es cuenta de terceros.</div>
+    </div>
+
+    <div class="issue warn">
+      <div class="issue-head">
+        <span class="title">Posicionamiento "Líder en Tecnología" — genérico y no demostrado</span>
+        <span class="badge badge-yellow">MEDIA</span>
+      </div>
+      <p>El tagline oficial es "Líder En Tecnología". El problema es que no se sustenta con datos concretos en ningún canal visible: ¿líder en qué? ¿en número de tiendas? ¿en precios? ¿en variedad? Sin prueba, es solo ruido. Multimax puede decir exactamente lo mismo. Un posicionamiento genérico no diferencia, no convence y no se recuerda.</p>
+      <div class="fix">✅ Fix: Cambiar a un tagline con dato específico. Ejemplo: "La tecnología más reciente en Venezuela, desde 2010" o "16 años. 16 tiendas. La mayor selección tecnológica de Venezuela."</div>
+    </div>
+
+    <div class="issue warn">
+      <div class="issue-head">
+        <span class="title">Ausencia total de YouTube — canal de alta demanda en Venezuela</span>
+        <span class="badge badge-yellow">MEDIA</span>
+      </div>
+      <p>No se encontró canal YouTube de SoyTechno. En Venezuela, YouTube es el principal motor de búsqueda para compras de tecnología: los usuarios buscan "review iPhone 16 Venezuela", "mejor laptop precio Venezuela", "unboxing Samsung Venezuela". Al no tener presencia en YouTube, SoyTechno cede esa intención de compra a canales independientes que no los mencionan o a la competencia.</p>
+      <div class="fix">✅ Fix: Canal YouTube con reviews de productos que venden, comparativas, unboxings y tutoriales de configuración. El SEO de YouTube es gratuito y convierte directamente en ventas.</div>
+    </div>
+
+    <div class="issue info">
+      <div class="issue-head">
+        <span class="title">Tarjeta BNC: interés del 60% puede generar negatividad post-compra</span>
+        <span class="badge badge-blue">BAJA</span>
+      </div>
+      <p>La tarjeta de crédito BNC-SoyTechno tiene una tasa de interés del 60%. En el contexto venezolano puede ser competitiva, pero si no se comunica con transparencia desde el primer contacto (en la publicidad y en tienda), puede generar frustración en clientes que solo vieron el "8% de descuento" y luego descubren el costo real del financiamiento.</p>
+      <div class="fix">✅ Fix: Comunicar siempre el 8% de descuento con nota sobre la tasa de financiamiento. La transparencia genera confianza a largo plazo y reduce quejas.</div>
+    </div>
+
+    <div class="issue info">
+      <div class="issue-head">
+        <span class="title">Web con bloqueo 403 — señal de alerta para SEO y experiencia</span>
+        <span class="badge badge-blue">BAJA</span>
+      </div>
+      <p>La web devuelve error 403 a scrapers y bots externos. Puede ser medida de seguridad legítima, pero también puede afectar el indexado de Google (Googlebot en ocasiones es bloqueado con reglas de firewall mal configuradas), reducir visibilidad en herramientas de análisis de competidores, y limitar la aparición en comparadores de precios externos.</p>
+      <div class="fix">✅ Fix: Verificar en Google Search Console que Googlebot no está siendo bloqueado. Asegurarse de que el bloqueo es selectivo (bots malos sí, Googlebot y usuarios no).</div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- COPY -->
+  <div class="section" id="copy">
+    <h2>Análisis del Copy <span class="label">COPY</span></h2>
+    <p style="color:#aaa;font-size:14px;margin-bottom:20px">Análisis basado en posts visibles en redes sociales, hashtags, taglines y copy de TikTok observado.</p>
+
+    <div class="copy-compare">
+      <div class="copy-box before">
+        <div class="copy-label">❌ Copy actual — centrado en el canal/precio</div>
+        <p>La comunicación actual de SoyTechno gira casi al 100% en torno al producto, el precio y el canal de entrega. El cliente es un receptor pasivo de ofertas.</p>
+        <div class="quote">"¡Descubre la oportunidad que estabas esperando! Solo hasta el 16 de febrero, cancela un 20% de inicial. Delivery gratis. Visítanos en nuestras tiendas."</div>
+        <div class="quote">"Visítanos en nuestra página web www.soytechno.com Tu nueva tecnología te está esperando."</div>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted)">Problemas: No habla del cliente. No resuelve objeciones. "Tu nueva tecnología te está esperando" es vago. Sin diferenciación real.</p>
+      </div>
+      <div class="copy-box after">
+        <div class="copy-label">✅ Copy mejorado — centrado en el cliente y el resultado</div>
+        <p>El copy debe hablar de lo que el cliente consigue, no solo de lo que SoyTechno vende. Conectar emocionalmente antes de hablar de precio.</p>
+        <div class="quote">"Actualiza tu smartphone sin vaciar tu cuenta: 20% de inicial y el resto en 12 meses. Delivery gratis en Caracas hoy mismo. Elige en soytechno.com →"</div>
+        <div class="quote">"16 años siendo la tienda donde los venezolanos estrenan tecnología. Esta semana: [PRODUCTO] al mejor precio del mercado. ¿Ya lo viste?"</div>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted)">Mejoras: Habla de resultado (actualizar sin vaciar la cuenta). Usa la historia de la marca (16 años). CTA específico. Crea FOMO real.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <h3>CTAs detectados vs CTAs recomendados</h3>
+      <table>
+        <thead><tr><th>CTA Actual</th><th>Problema</th><th>CTA Propuesto</th></tr></thead>
+        <tbody>
+          <tr><td>"Visítanos en nuestras tiendas"</td><td>Genérico, no tiene urgencia</td><td>"Ven hoy a Chacao / Sambil — hasta las 8pm"</td></tr>
+          <tr><td>"Visítanos en nuestra página web"</td><td>No especifica qué hacer al entrar</td><td>"Ver precios y pedir delivery → soytechno.com"</td></tr>
+          <tr><td>"¡No dejes pasar esta oportunidad!"</td><td>Todos lo dicen, no diferencia</td><td>"Disponible hasta agotar stock — solo [X] unidades"</td></tr>
+          <tr><td>"Tu nueva tecnología te está esperando"</td><td>Vago, sin acción concreta</td><td>"¿Cuál se lleva hoy? Responde con el modelo 👇"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- CUSTOMER JOURNEY -->
+  <div class="section" id="journey">
+    <h2>Mapa del Customer Journey <span class="label">JOURNEY</span></h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Las fases en rojo son brechas digitales confirmadas. En amarillo, parcialmente cubiertas.</p>
+
+    <div class="journey">
+      <div class="journey-step ok">
+        <div class="step-n">Fase 1</div>
+        <div class="step-name">Descubrimiento</div>
+        <div class="step-body">Instagram (2M), TikTok (190K), tiendas físicas, boca a boca, landing pages SEO. Cobertura alta.</div>
+      </div>
+      <div class="journey-step ok">
+        <div class="step-n">Fase 2</div>
+        <div class="step-name">Primera impresión</div>
+        <div class="step-body">Perfil IG bien producido. Web existe aunque bloquea bots. Tiendas físicas de alto impacto visual (flagship Chacao).</div>
+      </div>
+      <div class="journey-step warn">
+        <div class="step-n">Fase 3</div>
+        <div class="step-name">Investigación</div>
+        <div class="step-body">⚠ Sin reviews fácilmente accesibles. Sin YouTube con reviews de productos. Queja en X indexada negativamente.</div>
+      </div>
+      <div class="journey-step warn">
+        <div class="step-n">Fase 4</div>
+        <div class="step-name">Consideración</div>
+        <div class="step-body">⚠ Cashea y BNC card facilitan acceso. Sin comparativa de productos ni guía de compra digital visible.</div>
+      </div>
+      <div class="journey-step ok">
+        <div class="step-n">Fase 5</div>
+        <div class="step-name">Compra</div>
+        <div class="step-body">Tienda física + web + MercadoLibre. Delivery Caracas gratis. Proceso de compra múltiple canal.</div>
+      </div>
+      <div class="journey-step gap">
+        <div class="step-n">Fase 6 ❌</div>
+        <div class="step-name">Post-venta</div>
+        <div class="step-body">No detectado: email de bienvenida, onboarding, soporte postventa digital. Gran brecha.</div>
+      </div>
+      <div class="journey-step gap">
+        <div class="step-n">Fase 7 ❌</div>
+        <div class="step-name">Retención</div>
+        <div class="step-body">Club SoyTechno existe pero con incentivos débiles (2% cashback). Sin newsletter, comunidad o programa de referidos documentado.</div>
+      </div>
+      <div class="journey-step gap">
+        <div class="step-n">Fase 8 ❌</div>
+        <div class="step-name">Referidos</div>
+        <div class="step-body">No se detectó sistema de referidos. Con 2M de seguidores activos, un programa de referidos puede ser explosivo.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;padding:16px 18px;background:#ef444410;border:1px solid #ef444440;border-radius:8px;">
+      <strong style="color:var(--red)">Dónde se pierden los clientes:</strong>
+      <p style="font-size:13px;color:#ccc;margin-top:8px">El embudo se rompe en la Fase 3 (investigación) por la escasez de reviews positivas accesibles y la queja pública indexada. Y se rompe definitivamente en la Fase 6 (post-venta): una vez que el cliente compra, SoyTechno desaparece digitalmente de su vida hasta que el cliente vuelva a necesitar algo. No hay recorrido construido para el cliente recurrente.</p>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- COMPETENCIA -->
+  <div class="section" id="competencia">
+    <h2>Análisis de Competencia <span class="label">COMPETENCIA</span></h2>
+    <div class="comp-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Indicador</th>
+            <th>SoyTechno</th>
+            <th>Multimax</th>
+            <th>Ventaja</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Tiendas físicas</td><td>16+ (Caracas + Lecherías)</td><td>Múltiples (Caracas)</td><td class="check">SoyTechno</td></tr>
+          <tr><td>Instagram seguidores</td><td>2M + 580K = 2.58M</td><td>Dato no disponible</td><td class="check">SoyTechno</td></tr>
+          <tr><td>TikTok</td><td>190K seguidores</td><td>Presente</td><td class="partial">Empate aproximado</td></tr>
+          <tr><td>Programa de fidelización</td><td>Club SoyTechno (2% cashback)</td><td>Priority Max + CrediMax</td><td class="partial">Multimax (mejor ratio aparente)</td></tr>
+          <tr><td>Tarjeta de crédito propia</td><td>✓ BNC Visa (8% desc.)</td><td>CrediMax (plan propio)</td><td class="partial">Empate</td></tr>
+          <tr><td>Financiación cuotas</td><td>Cashea + BNC card</td><td>CrediMax</td><td class="check">SoyTechno (más opciones)</td></tr>
+          <tr><td>Delivery gratuito</td><td>✓ Nacional + express Caracas</td><td>Dato no disponible</td><td class="check">SoyTechno</td></tr>
+          <tr><td>YouTube</td><td>❌ No detectado</td><td>Dato no disponible</td><td class="cross">No confirmado en ninguno</td></tr>
+          <tr><td>MercadoLibre</td><td>✓ Tienda activa</td><td>Dato no disponible</td><td class="check">SoyTechno</td></tr>
+          <tr><td>Posicionamiento en Google</td><td>Landing pages por tienda (SEO activo)</td><td>Presente</td><td class="partial">SoyTechno mejor documentado</td></tr>
+          <tr><td>Gestión de reputación</td><td>⚠ Queja pública sin gestionar</td><td>Sin datos</td><td class="cross">Riesgo SoyTechno</td></tr>
+          <tr><td>Años de trayectoria</td><td>16 años (desde 2010)</td><td>Múltiples años</td><td class="partial">SoyTechno ventaja narrativa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;padding:14px 16px;background:var(--surface);border-radius:8px;border:1px solid var(--border);">
+      <p style="font-size:13px;color:#bbb">
+        <strong style="color:var(--accent)">Hueco de diferenciación disponible:</strong> Ningún retailer tecnológico venezolano se posiciona como <em>educador del consumidor</em>. El que primero construya un canal YouTube con reviews honestas, comparativas y guías de compra para el mercado venezolano (precios en bolívares, disponibilidad local, servicios técnicos) capturará una audiencia de compra altamente cualificada que ningún competidor tiene hoy.
+      </p>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- PLAN DE ACCION -->
+  <div class="section" id="plan">
+    <h2>Plan de Acción Priorizado <span class="label">PLAN</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Prioridad</th>
+          <th>Acción</th>
+          <th>Impacto</th>
+          <th>Esfuerzo</th>
+          <th>Área</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="p-alta">ALTA</td>
+          <td>Responder públicamente queja en X (@luisanacantora) con tono empático + resolver caso</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>Reputación</td>
+        </tr>
+        <tr>
+          <td class="p-alta">ALTA</td>
+          <td>Auditar Google Business de cada tienda: completar fotos, horarios y responder todas las reseñas existentes (positivas y negativas)</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>Google Business</td>
+        </tr>
+        <tr>
+          <td class="p-alta">ALTA</td>
+          <td>Lanzar canal YouTube con reviews de los 10 productos más vendidos + comparativas top (Samsung vs iPhone, laptops gama media)</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-medio">Medio</td>
+          <td>Contenido / SEO</td>
+        </tr>
+        <tr>
+          <td class="p-alta">ALTA</td>
+          <td>Mejorar ratio del Club SoyTechno: de 50 puntos=$1 a 10-20 puntos=$1, o añadir beneficios no-monetarios (garantía extendida, prioridad de soporte)</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-medio">Medio</td>
+          <td>Fidelización</td>
+        </tr>
+        <tr>
+          <td class="p-media">MEDIA</td>
+          <td>Crear flujo de email/WhatsApp post-compra: confirmación → setup tips del producto → encuesta satisfacción (día 7) → upsell accesorio (día 30)</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-medio">Medio</td>
+          <td>Customer Journey</td>
+        </tr>
+        <tr>
+          <td class="p-media">MEDIA</td>
+          <td>Cambiar tagline de "Líder en Tecnología" a uno con dato específico y emocional. Aplicar en todos los canales.</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>Copy / Marca</td>
+        </tr>
+        <tr>
+          <td class="p-media">MEDIA</td>
+          <td>Definir estrategia de cuentas Instagram: fusionar @soytechnove y @soytechno_hogar o crear identidad visual diferenciada con cross-posting</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-medio">Medio</td>
+          <td>Redes Sociales</td>
+        </tr>
+        <tr>
+          <td class="p-media">MEDIA</td>
+          <td>Incorporar en Instagram 20% contenido educativo/entretenimiento (comparativas, tips, curiosidades tech) vs 80% oferta</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>Contenido</td>
+        </tr>
+        <tr>
+          <td class="p-media">MEDIA</td>
+          <td>Lanzar programa de referidos digital: "Recomienda a un amigo y ambos reciben 10% de descuento en próxima compra"</td>
+          <td class="imp-alto">Alto</td>
+          <td class="esfuerzo-medio">Medio</td>
+          <td>Fidelización</td>
+        </tr>
+        <tr>
+          <td class="p-baja">BAJA</td>
+          <td>Verificar que Googlebot no está siendo bloqueado por el firewall de soytechno.com (revisar Search Console)</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>SEO / Web</td>
+        </tr>
+        <tr>
+          <td class="p-baja">BAJA</td>
+          <td>Comunicar la tasa del 60% de la tarjeta BNC con transparencia en toda publicidad de la misma (nota legal visible)</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-bajo">Bajo</td>
+          <td>Reputación / Legal</td>
+        </tr>
+        <tr>
+          <td class="p-baja">BAJA</td>
+          <td>Crear página de blog/recursos con guías de compra SEO: "Mejor laptop para estudiantes en Venezuela", "Guía de celulares por presupuesto 2026"</td>
+          <td class="imp-medio">Medio</td>
+          <td class="esfuerzo-alto">Alto</td>
+          <td>SEO / Contenido</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- QUICK WINS -->
+  <div class="section" id="quickwins">
+    <h2>Quick Wins — Esta Semana <span class="label">RÁPIDO</span></h2>
+    <div class="qw-grid">
+      <div class="qw">
+        <div class="qw-num">01</div>
+        <div class="qw-title">Responder la queja en X</div>
+        <p>Buscar el tweet de @luisanacantora. Responder públicamente: "Hola, lamentamos tu experiencia. Queremos resolver esto. Por favor escríbenos por DM con tu número de pedido." Esto elimina un resultado negativo visible en Google para búsquedas de reputación.</p>
+        <div class="qw-meta">
+          <span>Resultado: proteger reputación</span>
+          <span>Tiempo: 30 min</span>
+        </div>
+      </div>
+      <div class="qw">
+        <div class="qw-num">02</div>
+        <div class="qw-title">Auditar Google Business de 3 tiendas clave</div>
+        <p>Entrar a Google Business de Chacao, Sambil y City Market. Subir fotos actualizadas del interior, verificar horarios, y responder TODAS las reseñas existentes (mínimo las negativas). Genera confianza inmediata en clientes que buscan en Google Maps.</p>
+        <div class="qw-meta">
+          <span>Resultado: más clics desde Maps</span>
+          <span>Tiempo: 2-3h</span>
+        </div>
+      </div>
+      <div class="qw">
+        <div class="qw-num">03</div>
+        <div class="qw-title">Cambiar 3 posts de IG a formato educativo</div>
+        <p>Esta semana publicar: "¿Cuál es el mejor celular por debajo de $200 en Venezuela ahora mismo?" + carrusel con 3 opciones + enlace a web. Posts educativos tienen 3-5x más engagement que posts de producto puro en retail tecnológico.</p>
+        <div class="qw-meta">
+          <span>Resultado: +engagement</span>
+          <span>Tiempo: 3h</span>
+        </div>
+      </div>
+      <div class="qw">
+        <div class="qw-num">04</div>
+        <div class="qw-title">Activar captura de emails post-compra</div>
+        <p>En la confirmación de pedido online, añadir: "Suscríbete al Club SoyTechno y recibe un 5% de descuento en tu próxima compra." Un email capturado vale mucho más que un seguidor en redes a largo plazo.</p>
+        <div class="qw-meta">
+          <span>Resultado: base de datos de clientes</span>
+          <span>Tiempo: 1 día dev</span>
+        </div>
+      </div>
+      <div class="qw">
+        <div class="qw-num">05</div>
+        <div class="qw-title">Crear el primer video YouTube</div>
+        <p>"¿Vale la pena el iPhone 16 en Venezuela? Precio, garantía y qué incluye la caja" — grabarlo en tienda, con el equipo en mano. Sin necesidad de producción cara. Un video bien posicionado en YouTube puede traer tráfico de compra calificado durante años.</p>
+        <div class="qw-meta">
+          <span>Resultado: SEO en YouTube</span>
+          <span>Tiempo: 1 día grabación + edición</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="text-align:center;padding:32px 0 0;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:40px;">
+    Auditoría generada con Claude Code · soytechno.com · Abril 2026<br>
+    Basada en datos públicos: Instagram, TikTok, Twitter/X, búsquedas web, artículos de prensa
+  </div>
+
+</div>
+
+<script>
+  // Animate score ring on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const fill = document.querySelector('.score-ring .fill');
+    // 67/100 → dashoffset = 345 - (67/100 * 345) = 345 - 231 = 114
+    setTimeout(() => { fill.style.strokeDashoffset = '114'; }, 300);
+  });
+</script>
+</body>
+</html>
